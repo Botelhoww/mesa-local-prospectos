@@ -12,7 +12,7 @@ type Place = {
   websiteUri?: string;
   primaryType?: string;
   primaryTypeDisplayName?: { text: string };
-  addressComponents?: { longText: string; types: string[] }[];
+  addressComponents?: { longText?: string; types?: string[] }[];
 };
 
 export async function buscarPlaces(termo: string, raio: number) {
@@ -58,7 +58,7 @@ export async function buscarPlaces(termo: string, raio: number) {
       const distancia_m = distanciaMetros(RESTAURANTE.lat, RESTAURANTE.lng, lat, lng);
       const categoria = p.primaryTypeDisplayName?.text ?? p.primaryType ?? null;
       const bairro =
-        p.addressComponents?.find((c) => c.types.includes("sublocality_level_1") || c.types.includes("sublocality"))
+        p.addressComponents?.find((c) => c.types?.includes("sublocality_level_1") || c.types?.includes("sublocality"))
           ?.longText ?? null;
       return {
         place_id: p.id,
