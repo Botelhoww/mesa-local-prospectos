@@ -125,7 +125,7 @@ REGRAS DA MENSAGEM
 - No máximo 1 emoji, sem links.
 
 Exemplo de tom da mensagem (não copiar, e não responda com este texto):
-Oi, tudo bem? Aqui é o Vinicius, da MidiaSB. Temos uma tela de anúncios no restaurante X, a 300m da Barbearia Y, com público do próprio bairro. Seu anúncio passa ~140x por dia, com QR code pra medir resultado, por R$199,99/mês e a primeira arte é por nossa conta. Posso te mandar mais detalhes de como funciona?
+Oi, tudo bem? Aqui é o Enzo, da MidiaSB. Temos uma tela de anúncios no restaurante X, a 300m da Barbearia Y, com público do próprio bairro. Seu anúncio passa ~140x por dia, com QR code pra medir resultado, por R$199,99/mês e a primeira arte é por nossa conta. Posso te mandar mais detalhes de como funciona?
 
 Sua resposta inteira deve ser somente este objeto JSON, sem markdown e sem texto antes ou depois:
 {"resumo":"...","analise":"...","prioridade":"alta","argumento":"...","mensagem":"..."}`;
@@ -217,7 +217,7 @@ async function chamarAnthropic(prompt: string): Promise<RespostaIA> {
   return extrairJson(text);
 }
 
-export async function gerarTextosIA(lead: Record<string, unknown>, remetente = "Vinicius") {
+export async function gerarTextosIA(lead: Record<string, unknown>, remetente = "Enzo") {
   const parsed = await chamarAnthropic(promptAbordagem(lead, remetente));
   let mensagem = (parsed.mensagem ?? "").trim();
   if (mensagem.length > LIMITE_MENSAGEM) {
