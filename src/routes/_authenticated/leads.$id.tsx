@@ -16,7 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authenticated/leads/$id")({
-  head: () => ({ meta: [{ title: "Lead — Totem CRM" }] }),
+  head: () => ({ meta: [{ title: "Lead — MidiaSB Prospecção" }] }),
   component: Detalhe,
 });
 
@@ -104,7 +104,7 @@ function Detalhe() {
   });
 
   if (lead.isLoading) return <p className="text-sm text-muted-foreground">Carregando…</p>;
-  if (!lead.data) return <p>Lead não encontrado. <Link to="/leads" className="text-primary">Voltar</Link></p>;
+  if (!lead.data) return <p>Lead não encontrado. <Link to="/leads" className="font-semibold underline decoration-primary decoration-2 underline-offset-4">Voltar</Link></p>;
   const l = lead.data;
   const wa = linkWhatsApp(l.telefone, msg.trim() || null);
   const temIA = Boolean(l.resumo_ia || l.analise_ia || l.argumento_ia || l.mensagem_whatsapp);

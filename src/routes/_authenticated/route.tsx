@@ -2,6 +2,7 @@ import { Link, Outlet, createFileRoute, redirect, useNavigate } from "@tanstack/
 import { useQueryClient } from "@tanstack/react-query";
 import { LayoutDashboard, Search, Users, Columns3, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { APP_NAME, Logo } from "@/components/brand/logo";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -29,26 +30,26 @@ function Layout() {
     navigate({ to: "/auth", replace: true });
   }
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0">
-      <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
+    <div className="min-h-dvh bg-background pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0">
+      <header className="sticky top-0 z-30 bg-brand-ink pt-[env(safe-area-inset-top)] text-white">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
-          <Link to="/dashboard" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-xs font-extrabold text-primary-foreground">EP</span>
-            <span className="font-extrabold tracking-tight">Totem CRM</span>
+          <Link to="/dashboard" className="flex items-baseline gap-2.5" aria-label={`${APP_NAME} — Painel`}>
+            <Logo className="text-[1.375rem]" />
+            <span className="hidden text-[11px] font-medium uppercase tracking-[0.2em] text-neutral-400 sm:inline">Prospecção</span>
           </Link>
           <nav className="hidden gap-1 md:flex">
             {NAV.map((n) => (
               <Link
                 key={n.to}
                 to={n.to}
-                className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted"
-                activeProps={{ className: "bg-secondary text-foreground" }}
+                className="rounded-md px-3 py-1.5 text-sm font-medium text-neutral-400 transition-colors hover:bg-white/10 hover:text-white"
+                activeProps={{ className: "bg-white/10 !text-white shadow-[inset_0_-2px_0_var(--brand)]" }}
               >
                 {n.label}
               </Link>
             ))}
           </nav>
-          <button onClick={sair} className="ml-auto flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <button onClick={sair} className="ml-auto flex items-center gap-1.5 text-sm text-neutral-400 transition-colors hover:text-white">
             <LogOut className="h-4 w-4" /> <span className="hidden sm:inline">Sair</span>
           </button>
         </div>
@@ -56,13 +57,13 @@ function Layout() {
       <main className="mx-auto max-w-6xl px-4 py-5">
         <Outlet />
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t bg-card md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
         {NAV.map((n) => (
           <Link
             key={n.to}
             to={n.to}
-            className="flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium text-muted-foreground"
-            activeProps={{ className: "text-primary" }}
+            className="flex flex-col items-center gap-0.5 border-t-2 border-transparent py-2.5 text-[11px] font-medium text-muted-foreground"
+            activeProps={{ className: "!border-brand font-semibold !text-foreground" }}
           >
             <n.icon className="h-5 w-5" />
             {n.label}

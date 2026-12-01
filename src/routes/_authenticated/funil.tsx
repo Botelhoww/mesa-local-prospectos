@@ -7,7 +7,7 @@ import { STATUS, STATUS_LABEL, formatDist, type Status } from "@/lib/crm";
 import { ScoreBadge } from "@/components/crm/badges";
 
 export const Route = createFileRoute("/_authenticated/funil")({
-  head: () => ({ meta: [{ title: "Funil — Totem CRM" }] }),
+  head: () => ({ meta: [{ title: "Funil — MidiaSB Prospecção" }] }),
   component: Funil,
 });
 

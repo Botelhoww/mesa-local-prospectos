@@ -5,7 +5,7 @@ const STATUS_CLS: Record<Status, string> = {
   novo: "bg-secondary text-secondary-foreground",
   contatado: "bg-accent text-accent-foreground",
   respondeu: "bg-warning/20 text-foreground",
-  reuniao: "bg-primary/15 text-primary",
+  reuniao: "bg-primary text-primary-foreground",
   fechado: "bg-success/20 text-success",
   perdido: "bg-muted text-muted-foreground line-through",
 };

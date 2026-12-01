@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_authenticated/leads/")({
     if (typeof s["ordem"] === "string") out.ordem = s["ordem"];
     return out;
   },
-  head: () => ({ meta: [{ title: "Leads — Totem CRM" }] }),
+  head: () => ({ meta: [{ title: "Leads — MidiaSB Prospecção" }] }),
   component: Leads,
 });
 
@@ -165,7 +165,7 @@ function Leads() {
       </div>
       {!isLoading && leads.length === 0 && (
         <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-          Nenhum lead ainda. <Link to="/buscar" className="font-semibold text-primary">Faça uma busca</Link>.
+          Nenhum lead ainda. <Link to="/buscar" className="font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4">Faça uma busca</Link>.
         </div>
       )}
     </div>

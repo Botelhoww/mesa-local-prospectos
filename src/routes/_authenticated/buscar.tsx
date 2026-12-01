@@ -13,7 +13,7 @@ import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/buscar")({
-  head: () => ({ meta: [{ title: "Buscar leads — Totem CRM" }] }),
+  head: () => ({ meta: [{ title: "Buscar leads — MidiaSB Prospecção" }] }),
   component: Buscar,
 });
 
@@ -85,12 +85,12 @@ function Buscar() {
       </form>
 
       {m.data && (
-        <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
+        <div className="rounded-2xl border border-primary bg-accent p-4">
           <div className="font-bold">{m.data.total} negócios encontrados</div>
           <div className="mt-1 text-sm text-muted-foreground">
-            <span className="font-semibold text-primary">{m.data.novos} novos</span> · {m.data.existentes} já estavam no CRM
+            <span className="rounded bg-primary px-1.5 py-0.5 font-semibold text-primary-foreground">{m.data.novos} novos</span> · {m.data.existentes} já estavam no CRM
           </div>
-          <Link to="/leads" className="mt-3 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline">
+          <Link to="/leads" className="mt-3 inline-block text-sm font-semibold underline decoration-primary decoration-2 underline-offset-4">
             Ver leads →
           </Link>
         </div>

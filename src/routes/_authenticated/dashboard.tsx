@@ -5,7 +5,7 @@ import { PRECO_MENSAL, STATUS, STATUS_LABEL } from "@/lib/crm";
 import { StatusBadge, ScoreBadge } from "@/components/crm/badges";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Painel — Totem CRM" }] }),
+  head: () => ({ meta: [{ title: "Painel — MidiaSB Prospecção" }] }),
   component: Dashboard,
 });
 

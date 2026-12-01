@@ -5,14 +5,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Logo } from "@/components/brand/logo";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Entrar — Totem CRM" },
-      { name: "description", content: "Acesso da equipe ao CRM do totem." },
-      { property: "og:title", content: "Entrar — Totem CRM" },
-      { property: "og:description", content: "Acesso da equipe ao CRM do totem." },
+      { title: "Entrar — MidiaSB Prospecção" },
+      { name: "description", content: "Acesso da equipe à prospecção da midiaSB." },
+      { property: "og:title", content: "Entrar — MidiaSB Prospecção" },
+      { property: "og:description", content: "Acesso da equipe à prospecção da midiaSB." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -50,16 +51,16 @@ function AuthPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-lg font-extrabold text-primary-foreground">
-            EP
-          </div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Totem CRM</h1>
-          <p className="text-sm text-muted-foreground">Encontro Paulistano · Itaim Bibi</p>
+    <div className="flex min-h-dvh flex-col bg-brand-ink px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(3rem,env(safe-area-inset-top))] sm:items-center sm:justify-center sm:py-12">
+      <div className="mx-auto w-full max-w-sm">
+        <div className="mb-10 text-center">
+          <h1 className="text-[2.75rem]">
+            <Logo />
+          </h1>
+          <p className="mt-4 text-xs font-medium uppercase tracking-[0.25em] text-neutral-400">Prospecção</p>
         </div>
-        <form onSubmit={submit} className="space-y-4 rounded-2xl border bg-card p-6 shadow-sm">
+        <form onSubmit={submit} className="space-y-4 rounded-2xl bg-card p-5 shadow-xl sm:p-6">
+          <h2 className="text-lg font-semibold tracking-tight">{modo === "entrar" ? "Entrar" : "Criar conta"}</h2>
           {aviso && <p className="rounded-lg bg-accent p-3 text-sm text-accent-foreground">{aviso}</p>}
           <div className="space-y-1.5">
             <Label htmlFor="email">E-mail</Label>
@@ -69,7 +70,7 @@ function AuthPage() {
             <Label htmlFor="senha">Senha</Label>
             <Input id="senha" type="password" required minLength={6} value={senha} onChange={(e) => setSenha(e.target.value)} />
           </div>
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button type="submit" size="lg" className="w-full font-semibold" disabled={loading}>
             {modo === "entrar" ? "Entrar" : "Criar conta"}
           </Button>
           <button
