@@ -3,11 +3,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Loader2, MessageCircle, Sparkles, Phone, Globe } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowLeft, Copy, Loader2, MessageCircle, Sparkles, Phone, Globe, Save } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { gerarAbordagem } from "@/lib/crm.functions";
-import { STATUS, STATUS_LABEL, TIPOS_INTERACAO, TIPO_LABEL, formatDist, linkWhatsApp, type Status } from "@/lib/crm";
-import { ScoreBadge } from "@/components/crm/badges";
+import { MENSAGEM_MAX, STATUS, STATUS_LABEL, TIPOS_INTERACAO, TIPO_LABEL, formatDist, linkWhatsApp, type Status } from "@/lib/crm";
+import { PrioridadeBadge, ScoreBadge } from "@/components/crm/badges";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,6 +19,18 @@ export const Route = createFileRoute("/_authenticated/leads/$id")({
   head: () => ({ meta: [{ title: "Lead — Totem CRM" }] }),
   component: Detalhe,
 });
+
+function BlocoIA({ titulo, extra, className, children }: { titulo: string; extra?: ReactNode; className?: string; children?: ReactNode }) {
+  return (
+    <div className={cn("rounded-xl border p-3", className)}>
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{titulo}</h3>
+        {extra}
+      </div>
+      {children}
+    </div>
+  );
+}
 
 function Detalhe() {
   const { id } = Route.useParams();
@@ -45,6 +59,20 @@ function Detalhe() {
   useEffect(() => {
     if (lead.data) { setObs(lead.data.observacoes ?? ""); setFollow(lead.data.proximo_followup ?? ""); }
   }, [lead.data]);
+  // Só ressincroniza quando a mensagem salva muda (ex.: "Gerar de novo"),
+  // para não apagar edições ao salvar status/observações.
+  const [msg, setMsg] = useState("");
+  const msgSalva = lead.data?.mensagem_whatsapp ?? "";
+  useEffect(() => { setMsg(msgSalva); }, [msgSalva]);
+
+  const salvarMsg = useMutation({
+    mutationFn: async (texto: string) => {
+      const { error } = await supabase.from("leads").update({ mensagem_whatsapp: texto.trim() || null }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success("Mensagem salva"); qc.invalidateQueries({ queryKey: ["leads"] }); },
+    onError: () => toast.error("Erro ao salvar mensagem"),
+  });
 
   const salvar = useMutation({
     mutationFn: async (patch: { status?: Status; observacoes?: string; proximo_followup?: string | null }) => {
@@ -78,7 +106,9 @@ function Detalhe() {
   if (lead.isLoading) return <p className="text-sm text-muted-foreground">Carregando…</p>;
   if (!lead.data) return <p>Lead não encontrado. <Link to="/leads" className="text-primary">Voltar</Link></p>;
   const l = lead.data;
-  const wa = linkWhatsApp(l.telefone, l.mensagem_whatsapp);
+  const wa = linkWhatsApp(l.telefone, msg.trim() || null);
+  const temIA = Boolean(l.resumo_ia || l.analise_ia || l.argumento_ia || l.mensagem_whatsapp);
+  const msgAlterada = msg !== (l.mensagem_whatsapp ?? "");
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -115,20 +145,60 @@ function Detalhe() {
             {l.mensagem_whatsapp ? "Gerar de novo" : "Gerar abordagem"}
           </Button>
         </div>
-        {l.resumo_ia && <div><div className="text-xs font-semibold text-muted-foreground">Resumo</div><p className="text-sm">{l.resumo_ia}</p></div>}
-        {l.argumento_ia && <div><div className="text-xs font-semibold text-muted-foreground">Argumento</div><p className="text-sm">{l.argumento_ia}</p></div>}
-        {l.mensagem_whatsapp && (
-          <div className="rounded-xl bg-accent p-3">
-            <p className="whitespace-pre-wrap text-sm text-accent-foreground">{l.mensagem_whatsapp}</p>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <Button variant="outline" size="sm" onClick={() => { navigator.clipboard.writeText(l.mensagem_whatsapp ?? ""); toast.success("Copiado"); }}>
+        {!temIA && (
+          <p className="text-sm text-muted-foreground">Gere a abordagem para ver resumo, análise, argumento e mensagem.</p>
+        )}
+        {l.resumo_ia && (
+          <BlocoIA titulo="Resumo">
+            <p className="whitespace-pre-wrap text-sm">{l.resumo_ia}</p>
+          </BlocoIA>
+        )}
+        {(l.analise_ia || l.prioridade_ia) && (
+          <BlocoIA titulo="Análise interna" extra={<PrioridadeBadge prioridade={l.prioridade_ia} />}>
+            {l.analise_ia && <p className="whitespace-pre-wrap text-sm">{l.analise_ia}</p>}
+          </BlocoIA>
+        )}
+        {l.argumento_ia && (
+          <BlocoIA titulo="Argumento de venda">
+            <p className="whitespace-pre-wrap text-sm">{l.argumento_ia}</p>
+          </BlocoIA>
+        )}
+        {temIA && (
+          <BlocoIA
+            titulo="Mensagem WhatsApp"
+            className="bg-accent"
+            extra={
+              <span className={cn("text-xs font-semibold tabular-nums", msg.length > MENSAGEM_MAX ? "text-destructive" : "text-muted-foreground")}>
+                {msg.length}/{MENSAGEM_MAX}
+              </span>
+            }
+          >
+            <Textarea
+              value={msg}
+              onChange={(e) => setMsg(e.target.value)}
+              rows={6}
+              className="bg-background"
+              aria-label="Mensagem WhatsApp"
+              aria-invalid={msg.length > MENSAGEM_MAX}
+            />
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <Button variant="outline" size="sm" disabled={!msg.trim()} onClick={() => { navigator.clipboard.writeText(msg); toast.success("Copiado"); }}>
                 <Copy className="h-4 w-4" /> Copiar
               </Button>
               {wa ? (
                 <Button size="sm" asChild><a href={wa} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" /> Abrir WhatsApp</a></Button>
               ) : <Button size="sm" disabled>Sem telefone</Button>}
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={!msgAlterada || salvarMsg.isPending}
+                onClick={() => salvarMsg.mutate(msg)}
+              >
+                {salvarMsg.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                Salvar mensagem
+              </Button>
             </div>
-          </div>
+          </BlocoIA>
         )}
       </section>
 

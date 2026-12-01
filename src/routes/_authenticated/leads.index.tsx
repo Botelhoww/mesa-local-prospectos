@@ -2,16 +2,19 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { STATUS, STATUS_LABEL, formatDist, type Status } from "@/lib/crm";
-import { StatusBadge, ScoreBadge } from "@/components/crm/badges";
+import { PRIORIDADES, PRIORIDADE_LABEL, STATUS, STATUS_LABEL, formatDist, isPrioridade, type Status } from "@/lib/crm";
+import { PrioridadeBadge, StatusBadge, ScoreBadge } from "@/components/crm/badges";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-type Search = { status?: string | undefined; categoria?: string | undefined; scoreMin?: number | undefined; distMax?: number | undefined; ordem?: string | undefined };
+const SEM_PRIORIDADE = "sem";
+
+type Search = { status?: string | undefined; prioridade?: string | undefined; categoria?: string | undefined; scoreMin?: number | undefined; distMax?: number | undefined; ordem?: string | undefined };
 
 export const Route = createFileRoute("/_authenticated/leads/")({
   validateSearch: (s: Record<string, unknown>): Search => {
     const out: Search = {};
     if (typeof s["status"] === "string") out.status = s["status"];
+    if (typeof s["prioridade"] === "string") out.prioridade = s["prioridade"];
     if (typeof s["categoria"] === "string") out.categoria = s["categoria"];
     if (s["scoreMin"] != null && !isNaN(Number(s["scoreMin"]))) out.scoreMin = Number(s["scoreMin"]);
     if (s["distMax"] != null && !isNaN(Number(s["distMax"]))) out.distMax = Number(s["distMax"]);
@@ -33,7 +36,7 @@ function Leads() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("leads")
-        .select("id,nome,categoria,bairro,distancia_m,nota,total_avaliacoes,score,status,telefone")
+        .select("id,nome,categoria,bairro,distancia_m,nota,total_avaliacoes,score,status,telefone,prioridade_ia")
         .order("score", { ascending: false })
         .limit(1000);
       if (error) throw error;
@@ -43,6 +46,10 @@ function Leads() {
   const categorias = useMemo(() => [...new Set(leads.map((l) => l.categoria).filter(Boolean))].sort() as string[], [leads]);
   const filtrados = leads
     .filter((l) => !search.status || l.status === search.status)
+    .filter((l) =>
+      !search.prioridade ||
+      (search.prioridade === SEM_PRIORIDADE ? !isPrioridade(l.prioridade_ia) : l.prioridade_ia === search.prioridade),
+    )
     .filter((l) => !search.categoria || l.categoria === search.categoria)
     .filter((l) => !search.scoreMin || l.score >= search.scoreMin)
     .filter((l) => !search.distMax || (l.distancia_m ?? 99999) <= search.distMax)
@@ -59,12 +66,20 @@ function Leads() {
           <p className="text-sm text-muted-foreground">{isLoading ? "Carregando…" : `${filtrados.length} de ${leads.length}`}</p>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-6">
         <Select value={search.status ?? ALL} onValueChange={(v) => set({ status: v === ALL ? undefined : v })}>
           <SelectTrigger aria-label="Status"><SelectValue placeholder="Status" /></SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL}>Todos os status</SelectItem>
             {STATUS.map((s) => <SelectItem key={s} value={s}>{STATUS_LABEL[s]}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={search.prioridade ?? ALL} onValueChange={(v) => set({ prioridade: v === ALL ? undefined : v })}>
+          <SelectTrigger aria-label="Prioridade"><SelectValue placeholder="Prioridade" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>Todas as prioridades</SelectItem>
+            {PRIORIDADES.map((p) => <SelectItem key={p} value={p}>Prioridade {PRIORIDADE_LABEL[p].toLowerCase()}</SelectItem>)}
+            <SelectItem value={SEM_PRIORIDADE}>Sem prioridade</SelectItem>
           </SelectContent>
         </Select>
         <Select value={search.categoria ?? ALL} onValueChange={(v) => set({ categoria: v === ALL ? undefined : v })}>
@@ -105,7 +120,10 @@ function Leads() {
               <div className="min-w-0">
                 <div className="truncate font-semibold">{l.nome}</div>
                 <div className="truncate text-xs text-muted-foreground">{l.categoria} · {formatDist(l.distancia_m)}</div>
-                <div className="mt-1.5"><StatusBadge status={l.status as Status} /></div>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  <StatusBadge status={l.status as Status} />
+                  {isPrioridade(l.prioridade_ia) && <PrioridadeBadge prioridade={l.prioridade_ia} />}
+                </div>
               </div>
               <ScoreBadge score={l.score} />
             </Link>
@@ -123,6 +141,7 @@ function Leads() {
               <th className="px-3 py-2">Categoria</th>
               <th className="px-3 py-2">Distância</th>
               <th className="px-3 py-2">Avaliações</th>
+              <th className="px-3 py-2">Prioridade</th>
               <th className="px-3 py-2">Status</th>
             </tr>
           </thead>
@@ -137,6 +156,7 @@ function Leads() {
                 <td className="px-3 py-2 text-muted-foreground">{l.categoria}</td>
                 <td className="px-3 py-2 tabular-nums">{formatDist(l.distancia_m)}</td>
                 <td className="px-3 py-2 tabular-nums">{l.nota ?? "—"} ★ ({l.total_avaliacoes ?? 0})</td>
+                <td className="px-3 py-2"><PrioridadeBadge prioridade={l.prioridade_ia} /></td>
                 <td className="px-3 py-2"><StatusBadge status={l.status as Status} /></td>
               </tr>
             ))}

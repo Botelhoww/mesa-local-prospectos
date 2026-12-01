@@ -1,4 +1,4 @@
-import { STATUS_LABEL, type Status } from "@/lib/crm";
+import { PRIORIDADE_LABEL, STATUS_LABEL, isPrioridade, type Prioridade, type Status } from "@/lib/crm";
 import { cn } from "@/lib/utils";
 
 const STATUS_CLS: Record<Status, string> = {
@@ -14,6 +14,21 @@ export function StatusBadge({ status }: { status: Status }) {
   return (
     <span className={cn("inline-flex rounded-full px-2 py-0.5 text-xs font-semibold", STATUS_CLS[status])}>
       {STATUS_LABEL[status]}
+    </span>
+  );
+}
+
+const PRIORIDADE_CLS: Record<Prioridade, string> = {
+  alta: "bg-success/20 text-success",
+  media: "bg-warning/25 text-foreground",
+  baixa: "bg-muted text-muted-foreground",
+};
+
+export function PrioridadeBadge({ prioridade }: { prioridade: string | null | undefined }) {
+  if (!isPrioridade(prioridade)) return <span className="text-xs text-muted-foreground">—</span>;
+  return (
+    <span className={cn("inline-flex rounded-full px-2 py-0.5 text-xs font-semibold", PRIORIDADE_CLS[prioridade])}>
+      {PRIORIDADE_LABEL[prioridade]}
     </span>
   );
 }

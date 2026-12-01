@@ -18,7 +18,19 @@ export const STATUS_LABEL: Record<Status, string> = {
   fechado: "Fechado",
   perdido: "Perdido",
 };
-export const TIPOS_INTERACAO = ["whatsapp", "ligacao", "visita", "email"] as const;
+export const PRIORIDADES = ["alta", "media", "baixa"] as const;
+export type Prioridade = (typeof PRIORIDADES)[number];
+export const PRIORIDADE_LABEL: Record<Prioridade, string> = {
+  alta: "Alta",
+  media: "Média",
+  baixa: "Baixa",
+};
+export function isPrioridade(v: unknown): v is Prioridade {
+  return typeof v === "string" && (PRIORIDADES as readonly string[]).includes(v);
+}
+export const MENSAGEM_MAX = 350;
+
+export const TIPOS_INTERACAO =["whatsapp", "ligacao", "visita", "email"] as const;
 export const TIPO_LABEL: Record<(typeof TIPOS_INTERACAO)[number], string> = {
   whatsapp: "WhatsApp",
   ligacao: "Ligação",
