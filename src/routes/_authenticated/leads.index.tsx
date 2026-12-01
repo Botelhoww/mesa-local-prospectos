@@ -6,7 +6,7 @@ import { STATUS, STATUS_LABEL, formatDist, type Status } from "@/lib/crm";
 import { StatusBadge, ScoreBadge } from "@/components/crm/badges";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-type Search = { status?: string; categoria?: string; scoreMin?: number; distMax?: number; ordem?: string };
+type Search = { status?: string | undefined; categoria?: string | undefined; scoreMin?: number | undefined; distMax?: number | undefined; ordem?: string | undefined };
 
 export const Route = createFileRoute("/_authenticated/leads/")({
   validateSearch: (s: Record<string, unknown>): Search => {

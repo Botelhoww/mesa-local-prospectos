@@ -49,7 +49,7 @@ function Buscar() {
         className="space-y-5 rounded-2xl border bg-card p-4"
         onSubmit={(e) => {
           e.preventDefault();
-          if (termo.trim().length < 2) return toast.error("Digite o que procurar");
+          if (termo.trim().length < 2) { toast.error("Digite o que procurar"); return; }
           m.mutate({ termo: termo.trim(), raio });
         }}
       >
