@@ -38,7 +38,16 @@ export const gerarAbordagem = createServerFn({ method: "POST" })
       .single();
     if (error || !lead) throw new Error("Lead não encontrado.");
     const textos = await gerarTextosIA(lead);
-    const { error: upErr } = await context.supabase.from("leads").update(textos).eq("id", data.lead_id);
+    const { error: upErr } = await context.supabase
+      .from("leads")
+      .update({
+        resumo_ia: textos.resumo_ia,
+        analise_ia: textos.analise_ia,
+        prioridade_ia: textos.prioridade_ia,
+        argumento_ia: textos.argumento_ia,
+        mensagem_whatsapp: textos.mensagem_whatsapp,
+      })
+      .eq("id", data.lead_id);
     if (upErr) throw new Error(upErr.message);
     return textos;
   });

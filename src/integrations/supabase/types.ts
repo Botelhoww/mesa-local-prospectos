@@ -72,6 +72,7 @@ export type Database = {
       }
       leads: {
         Row: {
+          analise_ia: string | null
           argumento_ia: string | null
           bairro: string | null
           categoria: string | null
@@ -87,6 +88,7 @@ export type Database = {
           nota: number | null
           observacoes: string | null
           place_id: string
+          prioridade_ia: string | null
           proximo_followup: string | null
           resumo_ia: string | null
           score: number
@@ -98,6 +100,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          analise_ia?: string | null
           argumento_ia?: string | null
           bairro?: string | null
           categoria?: string | null
@@ -113,6 +116,7 @@ export type Database = {
           nota?: number | null
           observacoes?: string | null
           place_id: string
+          prioridade_ia?: string | null
           proximo_followup?: string | null
           resumo_ia?: string | null
           score?: number
@@ -124,6 +128,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          analise_ia?: string | null
           argumento_ia?: string | null
           bairro?: string | null
           categoria?: string | null
@@ -139,6 +144,7 @@ export type Database = {
           nota?: number | null
           observacoes?: string | null
           place_id?: string
+          prioridade_ia?: string | null
           proximo_followup?: string | null
           resumo_ia?: string | null
           score?: number
