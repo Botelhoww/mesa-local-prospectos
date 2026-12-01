@@ -110,11 +110,11 @@ ${JSON.stringify(lead, null, 2)}
 
 Remetente: ${remetente}
 
-RETORNE SOMENTE JSON (sem markdown):
+Campos:
 - resumo: 2-3 frases sobre o negócio e seu público.
 - analise: uso INTERNO da MidiaSB. Vale a pena abordar? O público combina? O ticket comporta R$200/mês? Riscos (rede com marketing centralizado, negócio fraco, longe). Máx. 4 frases.
-- prioridade: "alta", "media" ou "baixa".
-- argumento: para usar NA CONVERSA. 3 bullets curtos com os ganchos mais fortes para ESTE negócio + 1 resposta para a objeção mais provável. Uma única string, com uma linha por item.
+- prioridade: exatamente "alta", "media" ou "baixa".
+- argumento: para usar NA CONVERSA. 3 bullets curtos com os ganchos mais fortes para ESTE negócio + 1 resposta para a objeção mais provável. Uma única string; separe os itens com \\n.
 - mensagem: WhatsApp de primeiro contato.
 
 REGRAS DA MENSAGEM
@@ -124,8 +124,11 @@ REGRAS DA MENSAGEM
 - Terminar EXATAMENTE com: "${FECHO_MENSAGEM}"
 - No máximo 1 emoji, sem links.
 
-Exemplo de tom (não copiar):
-"Oi, tudo bem? Aqui é o Vinicius, da MidiaSB. Temos uma tela de anúncios no restaurante X, a 300m da Barbearia Y, com público do próprio bairro. Seu anúncio passa ~140x por dia, com QR code pra medir resultado, por R$199,99/mês e a primeira arte é por nossa conta. Posso te mandar mais detalhes de como funciona?"`;
+Exemplo de tom da mensagem (não copiar, e não responda com este texto):
+Oi, tudo bem? Aqui é o Vinicius, da MidiaSB. Temos uma tela de anúncios no restaurante X, a 300m da Barbearia Y, com público do próprio bairro. Seu anúncio passa ~140x por dia, com QR code pra medir resultado, por R$199,99/mês e a primeira arte é por nossa conta. Posso te mandar mais detalhes de como funciona?
+
+Sua resposta inteira deve ser somente este objeto JSON, sem markdown e sem texto antes ou depois:
+{"resumo":"...","analise":"...","prioridade":"alta","argumento":"...","mensagem":"..."}`;
 }
 
 function promptEncurtar(mensagem: string, remetente: string) {
@@ -134,10 +137,12 @@ Reescreva a mensagem com no máximo 350 caracteres, contando espaços, mantendo 
 Mantenha: cumprimento e nome do negócio; "Aqui é o ${remetente}, da MidiaSB"; 1 gancho específico (distância em metros ou público); oferta (R$199,99/mês, primeira arte grátis, QR code para medir resultado).
 Termine EXATAMENTE com: "${FECHO_MENSAGEM}"
 Português natural. Proibido: "Prezado", "Espero que esteja bem", "oportunidade única", caixa alta. No máximo 1 emoji, sem links.
-RETORNE SOMENTE JSON: {"mensagem":"..."}
 
 Mensagem atual:
-${mensagem}`;
+${mensagem}
+
+Sua resposta inteira deve ser somente este objeto JSON, sem markdown e sem texto antes ou depois:
+{"mensagem":"..."}`;
 }
 
 function textoArgumento(valor: unknown) {
@@ -145,6 +150,23 @@ function textoArgumento(valor: unknown) {
   if (Array.isArray(valor)) return valor.map((item) => String(item).trim()).filter(Boolean).join("\n");
   if (valor && typeof valor === "object") return JSON.stringify(valor);
   return "";
+}
+
+function extrairJson(text: string): RespostaIA {
+  const semCerca = text.replace(/```(?:json)?/gi, "").trim();
+  const inicio = semCerca.indexOf("{");
+  const fim = semCerca.lastIndexOf("}");
+  if (inicio === -1 || fim <= inicio) {
+    console.error(`IA sem JSON: ${text.slice(0, 800)}`);
+    throw new Error("A IA não retornou o formato esperado.");
+  }
+  try {
+    return JSON.parse(semCerca.slice(inicio, fim + 1)) as RespostaIA;
+  } catch (erro) {
+    console.error(`IA JSON inválido: ${semCerca.slice(inicio, fim + 1).slice(0, 800)}`);
+    console.error(erro);
+    throw new Error("A IA não retornou o formato esperado.");
+  }
 }
 
 function prioridadeValida(valor: string | undefined): PrioridadeIA {
@@ -168,8 +190,10 @@ async function chamarAnthropic(prompt: string): Promise<RespostaIA> {
       "anthropic-version": "2023-06-01",
     },
     body: JSON.stringify({
-      model: "claude-sonnet-5-5",
-      max_tokens: 1200,
+      model: "claude-haiku-5-5",
+      max_tokens: 1500,
+      thinking: { type: "disabled" },
+      output_config: { effort: "low" },
       messages: [{ role: "user", content: prompt }],
     }),
   });
@@ -178,15 +202,19 @@ async function chamarAnthropic(prompt: string): Promise<RespostaIA> {
     console.error(`Anthropic falhou [${res.status}]: ${body}`);
     throw new Error(`A IA recusou o pedido (${res.status}): ${body.slice(0, 300)}`);
   }
-  const json = (await res.json()) as { content?: { type: string; text?: string }[] };
-  const text = json.content?.find((c) => c.type === "text")?.text ?? "";
-  const match = text.match(/\{[\s\S]*\}/);
-  if (!match) throw new Error("A IA não retornou o formato esperado.");
-  try {
-    return JSON.parse(match[0]) as RespostaIA;
-  } catch {
+  const json = (await res.json()) as {
+    stop_reason?: string;
+    content?: { type?: string; text?: string }[];
+  };
+  const text = (json.content ?? []).map((c) => c.text ?? "").join("");
+  if (json.stop_reason === "max_tokens") {
+    console.error(`IA cortou a resposta: ${text.slice(0, 800)}`);
+  }
+  if (!text.trim()) {
+    console.error(`IA sem texto: ${JSON.stringify(json).slice(0, 800)}`);
     throw new Error("A IA não retornou o formato esperado.");
   }
+  return extrairJson(text);
 }
 
 export async function gerarTextosIA(lead: Record<string, unknown>, remetente = "Vinicius") {
