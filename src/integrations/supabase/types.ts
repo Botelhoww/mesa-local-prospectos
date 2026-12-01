@@ -14,7 +14,143 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      buscas: {
+        Row: {
+          created_at: string
+          id: string
+          raio_m: number
+          termo: string
+          total_encontrado: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          raio_m: number
+          termo: string
+          total_encontrado?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          raio_m?: number
+          termo?: string
+          total_encontrado?: number
+        }
+        Relationships: []
+      }
+      interacoes: {
+        Row: {
+          data: string
+          descricao: string | null
+          id: string
+          lead_id: string
+          tipo: Database["public"]["Enums"]["interacao_tipo"]
+        }
+        Insert: {
+          data?: string
+          descricao?: string | null
+          id?: string
+          lead_id: string
+          tipo: Database["public"]["Enums"]["interacao_tipo"]
+        }
+        Update: {
+          data?: string
+          descricao?: string | null
+          id?: string
+          lead_id?: string
+          tipo?: Database["public"]["Enums"]["interacao_tipo"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interacoes_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leads: {
+        Row: {
+          argumento_ia: string | null
+          bairro: string | null
+          categoria: string | null
+          created_at: string
+          distancia_m: number | null
+          endereco: string | null
+          id: string
+          instagram: string | null
+          lat: number | null
+          lng: number | null
+          mensagem_whatsapp: string | null
+          nome: string
+          nota: number | null
+          observacoes: string | null
+          place_id: string
+          proximo_followup: string | null
+          resumo_ia: string | null
+          score: number
+          site: string | null
+          status: Database["public"]["Enums"]["lead_status"]
+          telefone: string | null
+          total_avaliacoes: number | null
+          ultimo_contato: string | null
+          updated_at: string
+        }
+        Insert: {
+          argumento_ia?: string | null
+          bairro?: string | null
+          categoria?: string | null
+          created_at?: string
+          distancia_m?: number | null
+          endereco?: string | null
+          id?: string
+          instagram?: string | null
+          lat?: number | null
+          lng?: number | null
+          mensagem_whatsapp?: string | null
+          nome: string
+          nota?: number | null
+          observacoes?: string | null
+          place_id: string
+          proximo_followup?: string | null
+          resumo_ia?: string | null
+          score?: number
+          site?: string | null
+          status?: Database["public"]["Enums"]["lead_status"]
+          telefone?: string | null
+          total_avaliacoes?: number | null
+          ultimo_contato?: string | null
+          updated_at?: string
+        }
+        Update: {
+          argumento_ia?: string | null
+          bairro?: string | null
+          categoria?: string | null
+          created_at?: string
+          distancia_m?: number | null
+          endereco?: string | null
+          id?: string
+          instagram?: string | null
+          lat?: number | null
+          lng?: number | null
+          mensagem_whatsapp?: string | null
+          nome?: string
+          nota?: number | null
+          observacoes?: string | null
+          place_id?: string
+          proximo_followup?: string | null
+          resumo_ia?: string | null
+          score?: number
+          site?: string | null
+          status?: Database["public"]["Enums"]["lead_status"]
+          telefone?: string | null
+          total_avaliacoes?: number | null
+          ultimo_contato?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +159,14 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      interacao_tipo: "whatsapp" | "ligacao" | "visita" | "email"
+      lead_status:
+        | "novo"
+        | "contatado"
+        | "respondeu"
+        | "reuniao"
+        | "fechado"
+        | "perdido"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +293,16 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      interacao_tipo: ["whatsapp", "ligacao", "visita", "email"],
+      lead_status: [
+        "novo",
+        "contatado",
+        "respondeu",
+        "reuniao",
+        "fechado",
+        "perdido",
+      ],
+    },
   },
 } as const
