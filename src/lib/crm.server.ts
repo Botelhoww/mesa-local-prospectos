@@ -112,8 +112,25 @@ Remetente: ${remetente}
 
 Campos:
 - resumo: 2-3 frases sobre o negócio e seu público.
-- analise: uso INTERNO da MidiaSB. Vale a pena abordar? O público combina? O ticket comporta R$200/mês? Riscos (rede com marketing centralizado, negócio fraco, longe). Máx. 4 frases.
-- prioridade: exatamente "alta", "media" ou "baixa".
+- analise: uso INTERNO da MidiaSB. Vale a pena abordar? Cite explicitamente quais critérios de PRIORIDADE (abaixo) pesaram na classificação, com os números do lead (distância em metros, nota, nº de avaliações). Inclua riscos relevantes. Máx. 4 frases.
+- prioridade: exatamente "alta", "media" ou "baixa", seguindo os critérios abaixo.
+
+CRITÉRIOS DE PRIORIDADE (use distancia_m, nota, total_avaliacoes, categoria e nome do lead)
+- "alta": precisa atender TODOS:
+  • negócio independente/local (não é rede nem franquia);
+  • até 500 m;
+  • ticket médio/alto (ex.: estética, saúde, pilates, academia boutique, barbearia premium, imobiliária);
+  • público que bate com executivos/moradores do Itaim;
+  • boa reputação: nota ≥ 4.3 E 50+ avaliações.
+- "baixa": basta UM destes:
+  • rede/franquia com marketing centralizado;
+  • ticket baixo;
+  • público que não combina com executivos/moradores do Itaim;
+  • nota < 4.0;
+  • mais de 1.500 m.
+- "media": todo o resto, ou seja, atende parte dos critérios de "alta" sem cair em "baixa" (ex.: 500–1.500 m, ticket médio, poucas avaliações, nota entre 4.0 e 4.3).
+- Ordem de decisão: primeiro verifique "baixa"; se nenhum critério de "baixa" se aplica, verifique "alta"; senão é "media".
+- Se nota, avaliações ou distância vierem nulas, trate o critério como não atendido para "alta" (não é motivo de "baixa" sozinho) e diga isso na analise.
 - argumento: para usar NA CONVERSA. 3 bullets curtos com os ganchos mais fortes para ESTE negócio + 1 resposta para a objeção mais provável. Uma única string; separe os itens com \\n.
 - mensagem: WhatsApp de primeiro contato.
 
@@ -128,7 +145,7 @@ Exemplo de tom da mensagem (não copiar, e não responda com este texto):
 Oi, tudo bem? Aqui é o Enzo, da MidiaSB. Temos uma tela de anúncios no restaurante X, a 300m da Barbearia Y, com público do próprio bairro. Seu anúncio passa ~140x por dia, com QR code pra medir resultado, por R$199,99/mês e a primeira arte é por nossa conta. Posso te mandar mais detalhes de como funciona?
 
 Sua resposta inteira deve ser somente este objeto JSON, sem markdown e sem texto antes ou depois:
-{"resumo":"...","analise":"...","prioridade":"alta","argumento":"...","mensagem":"..."}`;
+{"resumo":"...","analise":"...","prioridade":"alta|media|baixa","argumento":"...","mensagem":"..."}`;
 }
 
 function promptEncurtar(mensagem: string, remetente: string) {
