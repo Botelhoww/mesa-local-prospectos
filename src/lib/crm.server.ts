@@ -112,7 +112,7 @@ Remetente: ${remetente}
 
 Campos:
 - resumo: 2-3 frases sobre o negócio e seu público.
-- analise: uso INTERNO da MidiaSB. Vale a pena abordar? Cite explicitamente quais critérios de PRIORIDADE (abaixo) pesaram na classificação, com os números do lead (distância em metros, nota, nº de avaliações). Inclua riscos relevantes. Máx. 4 frases.
+- analise: uso INTERNO da MidiaSB. Comece direto pelos critérios de PRIORIDADE (abaixo) que pesaram, com os números do lead (distância em metros, nota, nº de avaliações). NÃO repita nem anuncie a prioridade (ela já vai no campo "prioridade"): nada de "Prioridade alta porque..." ou "Lead de prioridade média". Inclua riscos relevantes. Máx. 4 frases.
 - prioridade: exatamente "alta", "media" ou "baixa", seguindo os critérios abaixo.
 
 CRITÉRIOS DE PRIORIDADE (use distancia_m, nota, total_avaliacoes, categoria e nome do lead)
@@ -131,18 +131,23 @@ CRITÉRIOS DE PRIORIDADE (use distancia_m, nota, total_avaliacoes, categoria e n
 - "media": todo o resto, ou seja, atende parte dos critérios de "alta" sem cair em "baixa" (ex.: 500–1.500 m, ticket médio, poucas avaliações, nota entre 4.0 e 4.3).
 - Ordem de decisão: primeiro verifique "baixa"; se nenhum critério de "baixa" se aplica, verifique "alta"; senão é "media".
 - Se nota, avaliações ou distância vierem nulas, trate o critério como não atendido para "alta" (não é motivo de "baixa" sozinho) e diga isso na analise.
-- argumento: para usar NA CONVERSA. 3 bullets curtos com os ganchos mais fortes para ESTE negócio + 1 resposta para a objeção mais provável. Uma única string; separe os itens com \\n.
+- argumento: para usar NA CONVERSA. 3 bullets curtos, cada um um BENEFÍCIO PARA O CLIENTE, escolhendo os 3 mais fortes para ESTE negócio entre: alcance (exibições por dia/mês), público (quem vê a tela e por que combina com o negócio), custo (R$199,99/mês, custo por exibição, descontos no Pix, primeira arte grátis) e medição (QR code rastreável). Nunca fale da reputação do cliente (nota, avaliações, fama). Depois, 1 resposta para a objeção mais provável. Uma única string; separe os itens com \\n.
 - mensagem: WhatsApp de primeiro contato.
 
 REGRAS DA MENSAGEM
 - Máximo 350 caracteres, contando espaços.
 - Português natural, como uma pessoa escrevendo. Proibido: "Prezado", "Espero que esteja bem", "oportunidade única", caixa alta.
-- Estrutura: cumprimento + nome do negócio; "Aqui é o ${remetente}, da MidiaSB"; 1 gancho específico (distância em metros ou público); oferta (R$199,99/mês, primeira arte grátis, QR code para medir resultado).
+- Comece com um cumprimento que cite o nome do negócio. Depois inclua, na ordem que soar mais natural: "Aqui é o ${remetente}, da MidiaSB"; 1 gancho específico (distância em metros ou público); oferta (R$199,99/mês, primeira arte grátis, QR code para medir resultado).
 - Terminar EXATAMENTE com: "${FECHO_MENSAGEM}"
 - No máximo 1 emoji, sem links.
 
-Exemplo de tom da mensagem (não copiar, e não responda com este texto):
-Oi, tudo bem? Aqui é o Enzo, da MidiaSB. Temos uma tela de anúncios no restaurante X, a 300m da Barbearia Y, com público do próprio bairro. Seu anúncio passa ~140x por dia, com QR code pra medir resultado, por R$199,99/mês e a primeira arte é por nossa conta. Posso te mandar mais detalhes de como funciona?
+Exemplos de TOM da mensagem. Eles mostram aberturas e ordens diferentes. Escreva uma mensagem NOVA para este lead: varie a abertura e a ordem, e NUNCA repita frases ou trechos dos exemplos (exceto as obrigatórias: "Aqui é o ${remetente}, da MidiaSB" e a frase final).
+Exemplo A (apresentação primeiro):
+Oi, pessoal do Studio Lumi! Aqui é o ${remetente}, da MidiaSB. Temos uma tela no ${RESTAURANTE.nome}, a 400m de vocês, vista por quem mora e trabalha no Itaim. Seu anúncio passaria umas 140 vezes por dia, por R$199,99/mês, com a primeira arte por nossa conta e QR code pra saber quem veio dali. ${FECHO_MENSAGEM}
+Exemplo B (público primeiro):
+Boa tarde, Barbearia Navalha! Quem almoça no ${RESTAURANTE.nome}, pertinho daí, é bem o seu cliente: executivo do bairro. Aqui é o ${remetente}, da MidiaSB, e temos uma tela lá. Por R$199,99/mês o anúncio roda mais de 4 mil vezes no mês, com QR code pra medir resultado e arte inicial grátis. ${FECHO_MENSAGEM}
+Exemplo C (oferta primeiro):
+Olá, Clínica Bem Estar 🙂 Já pensou em ter seu anúncio passando a cada 5 minutos numa tela do ${RESTAURANTE.nome}, a 250m da clínica? Aqui é o ${remetente}, da MidiaSB. Custa R$199,99/mês, a primeira arte sai de graça e o QR code mostra quantas pessoas chegaram por ali. ${FECHO_MENSAGEM}
 
 Sua resposta inteira deve ser somente este objeto JSON, sem markdown e sem texto antes ou depois:
 {"resumo":"...","analise":"...","prioridade":"alta|media|baixa","argumento":"...","mensagem":"..."}`;
