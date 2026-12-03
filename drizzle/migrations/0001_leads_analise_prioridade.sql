@@ -1,7 +1,8 @@
-ALTER TABLE public.leads
-  ADD COLUMN analise_ia text,
-  ADD COLUMN prioridade_ia text;
-
-ALTER TABLE public.leads
-  ADD CONSTRAINT leads_prioridade_ia_check
-  CHECK (prioridade_ia IS NULL OR prioridade_ia IN ('alta', 'media', 'baixa'));
+-- The content of this migration cannot be applied: columns analise_ia/prioridade_ia and their check already exist.
+-- ALTER TABLE public.leads
+--   ADD COLUMN analise_ia text,
+--   ADD COLUMN prioridade_ia text;
+-- 
+-- ALTER TABLE public.leads
+--   ADD CONSTRAINT leads_prioridade_ia_check
+--   CHECK (prioridade_ia IS NULL OR prioridade_ia IN ('alta', 'media', 'baixa'));
