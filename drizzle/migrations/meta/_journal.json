@@ -15,6 +15,13 @@
       "when": 1796093400000,
       "tag": "0001_leads_analise_prioridade",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796256663633,
+      "tag": "0002_restrict_crm_to_team",
+      "breakpoints": true
     }
   ]
 }

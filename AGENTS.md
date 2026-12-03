@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- CRM tables are restricted to users listed in public.user_roles via is_team_member(); add new team accounts there. Why: any signed-in account must not see the data.
