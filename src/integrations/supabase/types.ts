@@ -22,6 +22,7 @@ export type Database = {
           termo: string
           total_encontrado: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -46,6 +47,7 @@ export type Database = {
           lead_id: string
           tipo: Database["public"]["Enums"]["interacao_tipo"]
         }
+        ComputedFields: never
         Insert: {
           data?: string
           descricao?: string | null
@@ -99,6 +101,7 @@ export type Database = {
           ultimo_contato: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           analise_ia?: string | null
           argumento_ia?: string | null
