@@ -43,10 +43,10 @@ function AuthPage() {
           <h1 className="text-[2.75rem]">
             <Logo />
           </h1>
-          <p className="mt-4 text-xs font-medium uppercase tracking-[0.25em] text-neutral-400">Prospecção</p>
+          <p className="mt-4 text-xs font-medium uppercase tracking-widest text-sidebar-foreground/60">Prospecção</p>
         </div>
-        <form onSubmit={submit} className="space-y-4 rounded-2xl bg-card p-5 shadow-xl sm:p-6">
-          <h2 className="text-lg font-semibold tracking-tight">Entrar</h2>
+        <form onSubmit={submit} className="space-y-4 rounded-lg bg-card p-5 shadow-xl sm:p-6">
+          <h2 className="text-lg font-semibold ">Entrar</h2>
           <div className="space-y-1.5">
             <Label htmlFor="email">E-mail</Label>
             <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />

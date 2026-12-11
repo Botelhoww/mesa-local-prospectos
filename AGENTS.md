@@ -30,3 +30,5 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - CRM tables are restricted to users listed in public.user_roles via is_team_member(); add new team accounts there. Why: any signed-in account must not see the data.
+
+- Keep the commercial workspace in the authenticated layout with desktop side navigation and mobile bottom navigation; pages share semantic design tokens so navigation and visual hierarchy remain consistent.

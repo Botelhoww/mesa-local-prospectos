@@ -16,13 +16,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authenticated/leads/$id")({
-  head: () => ({ meta: [{ title: "Lead — MidiaSB Prospecção" }] }),
+  head: () => ({ meta: [{ title: "Lead — MidiaSB Prospecção" }, { name: "description", content: "Consulte o negócio, a abordagem comercial e o histórico de contatos na MidiaSB." }, { property: "og:title", content: "Lead — MidiaSB Prospecção" }, { property: "og:description", content: "Consulte o negócio, a abordagem comercial e o histórico de contatos na MidiaSB." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Detalhe,
 });
 
 function BlocoIA({ titulo, extra, className, children }: { titulo: string; extra?: ReactNode; className?: string; children?: ReactNode }) {
   return (
-    <div className={cn("rounded-xl border p-3", className)}>
+    <div className={cn("border-t py-4", className)}>
       <div className="mb-1.5 flex items-center justify-between gap-2">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{titulo}</h3>
         {extra}
@@ -111,17 +111,18 @@ function Detalhe() {
   const msgAlterada = msg !== (l.mensagem_whatsapp ?? "");
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-5xl space-y-6">
       <Link to="/leads" className="inline-flex items-center gap-1 text-sm text-muted-foreground"><ArrowLeft className="h-4 w-4" /> Leads</Link>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold tracking-tight">{l.nome}</h1>
+          <h1 className="text-3xl font-bold break-words ">{l.nome}</h1>
           <p className="text-sm text-muted-foreground">{l.categoria} · {formatDist(l.distancia_m)} · {l.nota ?? "—"} ★ ({l.total_avaliacoes ?? 0})</p>
         </div>
         <ScoreBadge score={l.score} />
       </div>
 
-      <section className="space-y-3 rounded-2xl border bg-card p-4">
+      <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-2">
+      <section className="space-y-4 border-t pt-5">
         <Select value={l.status} onValueChange={(v) => salvar.mutate({ status: v as Status })}>
           <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
           <SelectContent>{STATUS.map((s) => <SelectItem key={s} value={s}>{STATUS_LABEL[s]}</SelectItem>)}</SelectContent>
@@ -132,12 +133,12 @@ function Detalhe() {
           {l.site && <a href={l.site} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-muted px-2.5 py-1.5"><Globe className="h-4 w-4" />Site</a>}
         </div>
         {l.lat != null && l.lng != null && (
-          <iframe title="Mapa" className="h-56 w-full rounded-xl border" loading="lazy"
+          <iframe title="Mapa" className="h-56 w-full rounded-lg border" loading="lazy"
             src={`https://www.google.com/maps?q=${l.lat},${l.lng}&z=16&output=embed`} />
         )}
       </section>
 
-      <section className="space-y-3 rounded-2xl border bg-card p-4">
+      <section className="space-y-4 border-t pt-5">
         <div className="flex items-center justify-between">
           <h2 className="font-bold">Abordagem</h2>
           <Button size="sm" onClick={() => ia.mutate()} disabled={ia.isPending}>
@@ -202,7 +203,7 @@ function Detalhe() {
         )}
       </section>
 
-      <section className="space-y-3 rounded-2xl border bg-card p-4">
+      <section className="space-y-4 border-t pt-5">
         <h2 className="font-bold">Observações e follow-up</h2>
         <Textarea value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Anotações sobre o lead" aria-label="Observações" />
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
@@ -211,15 +212,15 @@ function Detalhe() {
         </div>
       </section>
 
-      <section className="space-y-3 rounded-2xl border bg-card p-4">
+      <section className="space-y-4 border-t pt-5">
         <h2 className="font-bold">Interações</h2>
-        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-[auto_minmax(0,1fr)]">
           <Select value={tipo} onValueChange={(v) => setTipo(v as typeof tipo)}>
-            <SelectTrigger className="w-32" aria-label="Tipo"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-full" aria-label="Tipo"><SelectValue /></SelectTrigger>
             <SelectContent>{TIPOS_INTERACAO.map((t) => <SelectItem key={t} value={t}>{TIPO_LABEL[t]}</SelectItem>)}</SelectContent>
           </Select>
           <Input value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="O que aconteceu?" aria-label="Descrição" />
-          <Button onClick={() => registrar.mutate()} disabled={registrar.isPending}>Registrar</Button>
+          <Button className="sm:col-span-2" onClick={() => registrar.mutate()} disabled={registrar.isPending}>Registrar</Button>
         </div>
         <ul className="divide-y">
           {(interacoes.data ?? []).map((i) => (
@@ -232,6 +233,7 @@ function Detalhe() {
           {interacoes.data?.length === 0 && <li className="py-2 text-sm text-muted-foreground">Nenhuma interação ainda.</li>}
         </ul>
       </section>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { ArrowRight, Search, SlidersHorizontal } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { PRIORIDADES, PRIORIDADE_LABEL, STATUS, STATUS_LABEL, formatDist, isPrioridade, type Status } from "@/lib/crm";
 import { PrioridadeBadge, StatusBadge, ScoreBadge } from "@/components/crm/badges";
@@ -21,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/leads/")({
     if (typeof s["ordem"] === "string") out.ordem = s["ordem"];
     return out;
   },
-  head: () => ({ meta: [{ title: "Leads — MidiaSB Prospecção" }] }),
+  head: () => ({ meta: [{ title: "Leads — MidiaSB Prospecção" }, { name: "description", content: "Organize e filtre os potenciais anunciantes da MidiaSB por score, distância e prioridade." }, { property: "og:title", content: "Leads — MidiaSB Prospecção" }, { property: "og:description", content: "Organize e filtre os potenciais anunciantes da MidiaSB por score, distância e prioridade." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Leads,
 });
 
@@ -59,14 +61,17 @@ function Leads() {
 
   const ALL = "__todos";
   return (
-    <div className="space-y-4">
-      <div className="flex items-end justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Leads</h1>
-          <p className="text-sm text-muted-foreground">{isLoading ? "Carregando…" : `${filtrados.length} de ${leads.length}`}</p>
+          <h1 className="text-3xl font-bold ">Leads</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{isLoading ? "Carregando…" : `${filtrados.length} de ${leads.length} negócios na sua base`}</p>
         </div>
+        <Button asChild><Link to="/buscar"><Search />Buscar negócios<ArrowRight /></Link></Button>
       </div>
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-6">
+      <div className="border-y py-5">
+      <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-muted-foreground"><SlidersHorizontal className="size-3.5" />Filtros e ordenação</div>
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-6 [&_button]:w-full [&_button]:min-w-0 [&_button]:bg-card [&_button_span]:truncate">
         <Select value={search.status ?? ALL} onValueChange={(v) => set({ status: v === ALL ? undefined : v })}>
           <SelectTrigger aria-label="Status"><SelectValue placeholder="Status" /></SelectTrigger>
           <SelectContent>
@@ -112,11 +117,12 @@ function Leads() {
         </Select>
       </div>
 
+      </div>
       {/* Celular: cartões */}
       <ul className="space-y-2 md:hidden">
         {filtrados.map((l) => (
           <li key={l.id}>
-            <Link to="/leads/$id" params={{ id: l.id }} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 rounded-xl border bg-card p-3">
+            <Link to="/leads/$id" params={{ id: l.id }} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 rounded-lg border bg-card p-4">
               <div className="min-w-0">
                 <div className="truncate font-semibold">{l.nome}</div>
                 <div className="truncate text-xs text-muted-foreground">{l.categoria} · {formatDist(l.distancia_m)}</div>
@@ -132,39 +138,39 @@ function Leads() {
       </ul>
 
       {/* Desktop: tabela */}
-      <div className="hidden overflow-hidden rounded-2xl border bg-card md:block">
-        <table className="w-full text-sm">
+      <div className="hidden overflow-x-auto border-y bg-card md:block">
+        <table className="w-full min-w-[720px] text-sm">
           <thead className="bg-muted text-left text-xs text-muted-foreground">
             <tr>
-              <th className="px-3 py-2">Score</th>
-              <th className="px-3 py-2">Negócio</th>
-              <th className="px-3 py-2">Categoria</th>
-              <th className="px-3 py-2">Distância</th>
-              <th className="px-3 py-2">Avaliações</th>
-              <th className="px-3 py-2">Prioridade</th>
-              <th className="px-3 py-2">Status</th>
+              <th className="px-4 py-3">Score</th>
+              <th className="px-4 py-3">Negócio</th>
+              <th className="px-4 py-3">Categoria</th>
+              <th className="px-4 py-3">Distância</th>
+              <th className="px-4 py-3">Avaliações</th>
+              <th className="px-4 py-3">Prioridade</th>
+              <th className="px-4 py-3">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y">
             {filtrados.map((l) => (
               <tr key={l.id} className="hover:bg-muted/50">
-                <td className="px-3 py-2"><ScoreBadge score={l.score} /></td>
-                <td className="px-3 py-2">
+                <td className="px-4 py-3"><ScoreBadge score={l.score} /></td>
+                <td className="px-4 py-3">
                   <Link to="/leads/$id" params={{ id: l.id }} className="font-semibold hover:underline">{l.nome}</Link>
                   {l.bairro && <div className="text-xs text-muted-foreground">{l.bairro}</div>}
                 </td>
-                <td className="px-3 py-2 text-muted-foreground">{l.categoria}</td>
-                <td className="px-3 py-2 tabular-nums">{formatDist(l.distancia_m)}</td>
-                <td className="px-3 py-2 tabular-nums">{l.nota ?? "—"} ★ ({l.total_avaliacoes ?? 0})</td>
-                <td className="px-3 py-2"><PrioridadeBadge prioridade={l.prioridade_ia} /></td>
-                <td className="px-3 py-2"><StatusBadge status={l.status as Status} /></td>
+                <td className="px-4 py-3 text-muted-foreground">{l.categoria}</td>
+                <td className="px-4 py-3 tabular-nums">{formatDist(l.distancia_m)}</td>
+                <td className="px-4 py-3 tabular-nums">{l.nota ?? "—"} ★ ({l.total_avaliacoes ?? 0})</td>
+                <td className="px-4 py-3"><PrioridadeBadge prioridade={l.prioridade_ia} /></td>
+                <td className="px-4 py-3"><StatusBadge status={l.status as Status} /></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       {!isLoading && leads.length === 0 && (
-        <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+        <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
           Nenhum lead ainda. <Link to="/buscar" className="font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4">Faça uma busca</Link>.
         </div>
       )}

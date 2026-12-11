@@ -1,13 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { DndContext, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { ArrowRight, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { STATUS, STATUS_LABEL, formatDist, type Status } from "@/lib/crm";
 import { ScoreBadge } from "@/components/crm/badges";
 
 export const Route = createFileRoute("/_authenticated/funil")({
-  head: () => ({ meta: [{ title: "Funil — MidiaSB Prospecção" }] }),
+  head: () => ({ meta: [{ title: "Funil — MidiaSB Prospecção" }, { name: "description", content: "Acompanhe as etapas de negociação dos anunciantes da MidiaSB." }, { property: "og:title", content: "Funil — MidiaSB Prospecção" }, { property: "og:description", content: "Acompanhe as etapas de negociação dos anunciantes da MidiaSB." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Funil,
 });
 
@@ -46,10 +48,9 @@ function Funil() {
   }
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold tracking-tight">Funil</h1>
-      <p className="text-sm text-muted-foreground">Arraste os cartões entre as colunas (no celular, segure e arraste).</p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-3xl font-bold">Funil de vendas</h1><p className="mt-2 text-sm text-muted-foreground">{leads.length} negócios em acompanhamento</p></div><Button asChild><Link to="/buscar"><Search />Buscar negócios<ArrowRight /></Link></Button></div>
       <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-4">
+        <div className="flex snap-x gap-4 overflow-x-auto pb-6">
           {STATUS.map((s) => (
             <Coluna key={s} status={s} leads={leads.filter((l) => l.status === s)} />
           ))}
@@ -62,11 +63,11 @@ function Funil() {
 function Coluna({ status, leads }: { status: Status; leads: Card[] }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
   return (
-    <div ref={setNodeRef} className={`w-72 shrink-0 snap-start rounded-2xl p-2 ${isOver ? "bg-primary/10" : "bg-muted"}`}>
+    <div ref={setNodeRef} className={`w-64 shrink-0 snap-start border-t-2 border-border p-2 ${isOver ? "bg-primary/10" : "bg-muted"}`}>
       <div className="flex items-center justify-between px-2 py-1.5 text-sm font-bold">
         {STATUS_LABEL[status]} <span className="text-muted-foreground">{leads.length}</span>
       </div>
-      <div className="min-h-24 space-y-2">
+      <div className="min-h-80 space-y-3">
         {leads.map((l) => <Cartao key={l.id} lead={l} />)}
       </div>
     </div>
@@ -78,12 +79,12 @@ function Cartao({ lead }: { lead: Card }) {
   const style = transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined;
   return (
     <div ref={setNodeRef} style={style} {...listeners} {...attributes}
-      className={`touch-none rounded-xl border bg-card p-3 shadow-sm ${isDragging ? "z-50 opacity-80 shadow-lg" : ""}`}>
+      className={`touch-none rounded-lg border bg-card p-3 shadow-sm ${isDragging ? "z-50 opacity-80 shadow-lg" : ""}`}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-        <Link to="/leads/$id" params={{ id: lead.id }} className="truncate font-semibold hover:underline">{lead.nome}</Link>
+        <Link to="/leads/$id" params={{ id: lead.id }} className="truncate text-sm font-semibold hover:underline">{lead.nome}</Link>
         <ScoreBadge score={lead.score} />
       </div>
-      <div className="truncate text-xs text-muted-foreground">{lead.categoria} · {formatDist(lead.distancia_m)}</div>
+      <div className="mt-2 truncate text-xs text-muted-foreground">{lead.categoria} · {formatDist(lead.distancia_m)}</div>
     </div>
   );
 }
